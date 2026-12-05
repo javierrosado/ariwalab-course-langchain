@@ -28,5 +28,5 @@ cliente usa `fetch()` con método `POST` y decodifica el flujo de eventos a mano
 |---|---|---|
 | No aparece nada, `estado` se queda en "conectando..." | El Space está dormido (*cold start*) | Espera unos segundos; es la misma latencia del L8 |
 | Error 401 | La API key no coincide | Copia el valor exacto de tu `Space secret` |
-| La respuesta llega toda de golpe, no palabra por palabra | Tu `/chat/stream` no está transmitiendo por tokens — revisa que uses `model.stream()` y no `model.invoke()` en el último paso | Ver `solucion/<tu-track>/agent.py`, función `responder_streaming` |
+| La respuesta llega toda de golpe, no palabra por palabra | Tu `/chat/stream` no está fragmentando la respuesta ya validada — revisa que recorras `respuesta_validada.split(" ")` y emitas cada fragmento como evento SSE (aquí no se usa `model.stream()`) | Ver `solucion/<tu-track>/agent.py`, función `responder_streaming` |
 | Error de CORS en la consola del navegador | El Space no permite peticiones desde `file://` | Añade `CORSMiddleware` a tu `api.py` (ver el checkpoint de referencia) |

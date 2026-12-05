@@ -27,6 +27,10 @@ class DevolucionInput(BaseModel):
     pedido_id: str = Field(description="Número de pedido en formato MS-2026-NNNNN")
     motivo: str = Field(description="Motivo del cliente, por ejemplo 'Producto con falla' o 'Talla incorrecta'")
     tipo_solucion: str = Field(default="CAMBIO", description="CAMBIO, REEMBOLSO o NOTA_CREDITO")
+    confirmado_por_cliente: bool = Field(
+        default=False,
+        description="True solo si el cliente confirmó explícitamente que quiere registrar la solicitud",
+    )
 
 
 class EntregaInput(BaseModel):
@@ -105,10 +109,13 @@ def check_stock_by_store(sku: str) -> str:
 
 
 @tool(args_schema=DevolucionInput)
-def start_return_request(pedido_id: str, motivo: str, tipo_solucion: str = "CAMBIO") -> str:
-    """Inicia una solicitud de cambio o devolución y devuelve su código de seguimiento.
+def start_return_request(pedido_id: str, motivo: str, tipo_solucion: str = "CAMBIO",
+                         confirmado_por_cliente: bool = False) -> str:
+    """Inicia una solicitud de cambio o devolución y devuelve su código. Requiere confirmación.
 
     Úsala cuando el cliente pida devolver, cambiar o reembolsar un producto ya recibido.
+    Llámala primero con confirmado_por_cliente=False para obtener el mensaje de
+    confirmación, y solo vuelve a llamarla con True si el cliente confirma explícitamente.
     NO la uses si el pedido aún no fue entregado: en ese caso corresponde una anulación,
     no una devolución.
     NO apruebes la devolución: esta tool solo registra la solicitud; la autorización
@@ -125,6 +132,10 @@ def start_return_request(pedido_id: str, motivo: str, tipo_solucion: str = "CAMB
     tipo_solucion = tipo_solucion.strip().upper()
     if tipo_solucion not in tipos:
         return f"Tipo de solución inválido: '{tipo_solucion}'. Debe ser uno de: {', '.join(sorted(tipos))}."
+    if not confirmado_por_cliente:
+        return (f"CONFIRMACIÓN REQUERIDA. Vas a registrar una solicitud de {tipo_solucion} para el "
+                f"pedido {pedido_id} por el motivo: \"{motivo}\". Pregunta al cliente si confirma y "
+                f"solo entonces vuelve a llamar esta tool con confirmado_por_cliente=True.")
     dev_id = datos.siguiente_id("devoluciones.csv", "devolucion_id", "DEV-", TRACK)
     plazos = {"CAMBIO": "3 a 5 días hábiles", "REEMBOLSO": "7 a 15 días hábiles",
               "NOTA_CREDITO": "inmediata, válida 12 meses"}

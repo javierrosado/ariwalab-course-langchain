@@ -32,6 +32,10 @@ class ReclamoInput(BaseModel):
     numero_linea: str = Field(description="Número de línea móvil de 9 dígitos")
     tipo: str = Field(description="FACTURACION, CALIDAD_SERVICIO, AVERIA, PORTABILIDAD, CONTRATACION o SUSPENSION")
     descripcion: str = Field(description="Descripción del problema en palabras del cliente, máximo 200 caracteres")
+    confirmado_por_cliente: bool = Field(
+        default=False,
+        description="True solo si el cliente confirmó explícitamente que quiere registrar el reclamo en este turno",
+    )
 
 
 class DistritoInput(BaseModel):
@@ -115,11 +119,14 @@ def run_line_diagnostics(numero_linea: str) -> str:
 
 
 @tool(args_schema=ReclamoInput)
-def create_complaint_ticket(numero_linea: str, tipo: str, descripcion: str) -> str:
-    """Registra un reclamo formal y devuelve su código de seguimiento.
+def create_complaint_ticket(numero_linea: str, tipo: str, descripcion: str,
+                            confirmado_por_cliente: bool = False) -> str:
+    """Registra un reclamo formal y devuelve su código de seguimiento. Requiere confirmación.
 
     Úsala SOLO cuando el cliente pida explícitamente registrar un reclamo o manifieste
     disconformidad que no se resolvió con la información entregada.
+    Llámala primero con confirmado_por_cliente=False para obtener el mensaje de
+    confirmación, y solo vuelve a llamarla con True si el cliente confirma explícitamente.
     NO la uses para consultas ni para pedidos de información: eso no es un reclamo.
     NO la uses más de una vez por conversación sin confirmarlo con el cliente.
     """
@@ -131,6 +138,10 @@ def create_complaint_ticket(numero_linea: str, tipo: str, descripcion: str) -> s
         datos.buscar_uno("clientes.csv", "numero_linea", numero_linea, TRACK)
     except DatoNoEncontrado:
         return f"No existe la línea {numero_linea}. No se puede registrar el reclamo."
+    if not confirmado_por_cliente:
+        return (f"CONFIRMACIÓN REQUERIDA. Vas a registrar un reclamo de tipo {tipo} para "
+                f"la línea {numero_linea}: \"{descripcion}\". Pregunta al cliente si confirma y "
+                f"solo entonces vuelve a llamar esta tool con confirmado_por_cliente=True.")
     ticket = datos.siguiente_id("tickets_reclamos.csv", "ticket_id", "REC-2026-", TRACK)
     return (f"Reclamo registrado. Código: {ticket} · Tipo: {tipo} · Línea: {numero_linea} · "
             f"Estado: ABIERTO · Plazo máximo de respuesta: 30 días hábiles. "

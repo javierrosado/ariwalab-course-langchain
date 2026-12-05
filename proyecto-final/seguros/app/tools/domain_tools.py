@@ -35,6 +35,10 @@ class AperturaInput(BaseModel):
     tipo: str = Field(description="CHOQUE_SIMPLE, ATROPELLO, VOLCADURA, COLISION_MULTIPLE o DESPISTE")
     distrito: str = Field(description="Distrito donde ocurrió el accidente")
     cantidad_lesionados: int = Field(ge=0, le=20, description="Número de personas lesionadas, 0 si no hay")
+    confirmado_por_cliente: bool = Field(
+        default=False,
+        description="True solo si el cliente confirmó explícitamente que quiere abrir el expediente",
+    )
 
 
 class DistritoInput(BaseModel):
@@ -127,10 +131,14 @@ def get_claim_status(siniestro_id: str) -> str:
 
 
 @tool(args_schema=AperturaInput)
-def open_claim(placa: str, tipo: str, distrito: str, cantidad_lesionados: int) -> str:
-    """Registra el reporte inicial de un siniestro y devuelve el código de expediente.
+def open_claim(placa: str, tipo: str, distrito: str, cantidad_lesionados: int,
+               confirmado_por_cliente: bool = False) -> str:
+    """Registra el reporte inicial de un siniestro y devuelve el código de expediente. Requiere confirmación.
 
     Úsala cuando el cliente comunique un accidente de tránsito que aún no ha reportado.
+    Llámala primero con confirmado_por_cliente=False para obtener el mensaje de
+    confirmación, y solo vuelve a llamarla con True si el cliente confirma explícitamente
+    — salvo que haya lesionados: en ese caso la prioridad es derivar, no esperar.
     NO la uses para consultar un siniestro existente: para eso usa get_claim_status.
     Esta tool SOLO registra el reporte: no aprueba, no liquida y no estima indemnizaciones.
     """
@@ -147,6 +155,10 @@ def open_claim(placa: str, tipo: str, distrito: str, cantidad_lesionados: int) -
         return (f"La póliza de {placa} venció el {p['fin_vigencia']}. "
                 f"Un siniestro fuera de vigencia no tiene cobertura del SOAT. "
                 f"DERIVA al canal humano para orientar al cliente.")
+    if not confirmado_por_cliente and cantidad_lesionados == 0:
+        return (f"CONFIRMACIÓN REQUERIDA. Vas a abrir un expediente de {tipo} para la placa "
+                f"{placa} en {distrito}. Pregunta al cliente si confirma y solo entonces vuelve a "
+                f"llamar esta tool con confirmado_por_cliente=True.")
     exp = datos.siguiente_id("siniestros.csv", "siniestro_id", "SIN-2026-", TRACK)
     urgencia = ""
     if cantidad_lesionados > 0:

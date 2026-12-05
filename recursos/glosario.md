@@ -1,6 +1,6 @@
 # Glosario del curso
 
-> 47 términos en español, pensados para **ingenieros de software que parten de cero en LLMs**.
+> 52 términos en español, pensados para **ingenieros de software que parten de cero en LLMs**.
 > Cada entrada trae la definición y, cuando ayuda, una equivalencia con algo que ya conoces.
 >
 > Este glosario se consulta durante todo el curso. Cada sesión indica qué términos debes

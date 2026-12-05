@@ -58,7 +58,7 @@
 |---|---|
 | Insuficiente | Un error de la API revienta como traceback, o el agente inventa un dato tras un 404 |
 | Básico | Los errores se capturan, pero el mensaje está pensado para un log, no para que el modelo lo lea |
-| Competente | Los 3 escenarios devuelven un mensaje redactado para el modelo (regla A3 del bloque 3 del `README.md`) y hay un tope de iteraciones explícito (A4) |
+| Competente | Los 3 escenarios devuelven un mensaje redactado para el modelo (regla A4 del bloque 3 del `README.md`) y hay un tope de iteraciones explícito (A4) |
 | Sobresaliente | El agente distingue explícitamente entre "no reintentar" (401, dato inexistente) y "se puede reintentar más tarde" (503) |
 
 ## Evidencia — 10 %

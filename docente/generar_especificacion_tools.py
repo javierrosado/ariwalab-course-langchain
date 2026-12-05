@@ -95,13 +95,13 @@ mod = cargar("telecomunicaciones")
 ejemplo = {
     "messages": [
         {"role": "system", "content": "Eres el asistente de AndesMóvil, operador móvil peruano."},
-        {"role": "user", "content": "¿Qué plan tengo en la 987654321?"},
+        {"role": "user", "content": "¿Qué plan tengo en la 988837195?"},
         {"role": "assistant", "content": "", "tool_calls": [
             {"type": "function", "function": {"name": "get_customer_plan",
-                                              "arguments": "{\"numero_linea\": \"987654321\"}"}}]},
+                                              "arguments": "{\"numero_linea\": \"988837195\"}"}}]},
         {"role": "tool", "name": "get_customer_plan",
-         "content": "Línea 987654321 · Plan: Max 89 (AM-MAX-89) · Estado: ACTIVO"},
-        {"role": "assistant", "content": "Tienes el plan Max 89, que incluye 30 GB de datos. Tu línea está activa."},
+         "content": "Línea 988837195 · Titular: Iván Ramírez Rojas · Plan: Pro 129 (AM-PRO-129) · Estado: ACTIVO · Distrito: Lince"},
+        {"role": "assistant", "content": "Tienes el plan Pro 129 y tu línea está activa."},
     ]
 }
 out.append(f"""
