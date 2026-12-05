@@ -81,7 +81,7 @@ COURSE_TRACK=telecomunicaciones      # telecomunicaciones | banca | retail | seg
 # AI_PROVIDER=foundry
 # AI_ENDPOINT=https://<recurso>.services.ai.azure.com/models
 # AI_API_KEY=<clave>
-# AI_MODEL=gpt-5-mini
+# AI_MODEL=gpt-4.1-mini
 # AZURE_SUBSCRIPTION_ID=<subscription-id>
 # FOUNDRY_PROJECT_ENDPOINT=https://<recurso>.services.ai.azure.com/api/projects/<proyecto>
 # AZURE_AI_PROJECT_ID=/subscriptions/.../projects/<proyecto>
@@ -321,6 +321,10 @@ al Curso 2 ("100 % Foundry, recurso por recurso").
 Rúbrica de 4 niveles (Insuficiente / En desarrollo / Competente / Destacado) sobre 5 criterios:
 funcionalidad · diseño de tools y prompts · guardrails y manejo de errores · evidencia de
 observabilidad y evaluación · comunicación técnica. Plantillas en `recursos/rubricas/`.
+
+> Nota: estos cuatro niveles son los de la **rúbrica final** (`rubrica-final.md`). Las rúbricas de
+> A1 y del Proyecto M2 usan otro vocabulario de niveles (Insuficiente · Básico · Competente ·
+> Sobresaliente); cada `recursos/rubricas/rubrica-*.md` es la fuente para su entregable.
 
 ---
 

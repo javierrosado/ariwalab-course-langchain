@@ -10,10 +10,13 @@ documento de diseño.
 ## Parte 1 · `app/web/index.html` con streaming (50 min)
 
 Añade `/chat/stream` a tu `api.py` del L8 (ver `solucion/<tu-track>/api.py` como referencia):
-usa `model.stream()` en el último paso del bucle —el de redactar la respuesta final, cuando ya
-no hay más tool calls— y transmite cada fragmento como un evento Server-Sent Events. Adapta
-`code/index.html` a tu proyecto (cambia solo lo necesario; la lógica de `fetch()` +
-`ReadableStream` no cambia entre tracks).
+resuelve primero todo el bucle del agente, **valida la respuesta completa** con
+`guardrails.check_output()` y **solo entonces** fragméntala palabra por palabra
+(`respuesta_validada.split(" ")`), emitiendo cada fragmento como un evento Server-Sent Events.
+No uses `model.stream()`: transmitir tokens mientras el modelo genera saltaría el guardrail de
+salida — aquí el streaming es cosmético, sobre un texto ya validado (ver `responder_streaming`
+en `solucion/<tu-track>/agent.py`). Adapta `code/index.html` a tu proyecto (cambia solo lo
+necesario; la lógica de `fetch()` + `ReadableStream` no cambia entre tracks).
 
 ## Parte 2 · Documento de diseño (40 min)
 

@@ -49,7 +49,7 @@ TRACK_MODELS: dict[str, str] = {
 # ---------- Microsoft Foundry (solo bonus) ----------
 AI_ENDPOINT: str = os.getenv("AI_ENDPOINT", "")
 AI_API_KEY: str = os.getenv("AI_API_KEY", "")
-AI_MODEL: str = os.getenv("AI_MODEL", "gpt-5-mini")
+AI_MODEL: str = os.getenv("AI_MODEL", "gpt-4.1-mini")
 AI_EMBEDDING_MODEL: str = os.getenv("AI_EMBEDDING_MODEL", "text-embedding-3-small")
 
 # ---------- Fuente de datos de las tools ----------
